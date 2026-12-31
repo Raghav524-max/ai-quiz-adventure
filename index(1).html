@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Quiz Adventure</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#141e46,#4b2a85);font-family:system-ui,sans-serif;color:#fff}main{box-sizing:border-box;width:min(92vw,520px);text-align:center;background:#ffffff18;padding:24px;border-radius:18px}button{display:block;width:100%;margin:8px 0;padding:13px;font-size:16px;border:0;border-radius:10px;background:#fff;color:#1b1b3a;cursor:pointer}.go{background:#ffd23f;font-weight:700}.ok{background:#7ee08a}.no{background:#ff8a80}#hud{display:flex;justify-content:space-between}progress{width:100%}</style></head><body><main id="app"></main>
+<script>
+// [question, correct, wrong, wrong, wrong]
+const L=[[
+["What does AI stand for?","Artificial Intelligence","Automated Internet","Applied Iteration","Analog Input"],
+["Which language is most used in ML?","Python","HTML","CSS","SQL"],
+["Text you give an AI model is called a…","Prompt","Pixel","Patch","Port"],
+["LLM stands for…","Large Language Model","Low Level Machine","Linear Logic Method","Long List Memory"],
+["Data used to teach a model is…","Training data","Test screen","Cache","Firmware"]],[
+["Predicting house prices is usually…","Regression","Clustering","Encryption","Sorting"],
+["Grouping customers without labels is…","Clustering","Classification","Regression","Compilation"],
+["A model that memorises training data is…","Overfitting","Underfitting","Normalising","Sampling"],
+["Which library handles tables in Python?","Pandas","Flask","Pygame","Requests"],
+["EDA means…","Exploratory Data Analysis","Error Detection Algorithm","Encoded Data Array","External Data Access"]],[
+["ANN is inspired by…","Neurons in the brain","Tree roots","Road networks","Circuits in radios"],
+["For rare-disease detection, which matters most?","Recall","File size","Font","Latency only"],
+["Confident but false AI output is a…","Hallucination","Compilation","Regression","Token"],
+["Giving examples inside a prompt is…","Few-shot prompting","Fine printing","Backpropagation","Pooling"],
+["Which is used to train neural networks?","Backpropagation","Defragmentation","Pagination","Hashing only"]]];
+const $=document.getElementById('app'),TIME=[20,15,10];
+let l,q,score,lives,t,timer,opts,locked,mute=false,ac;
+const best=()=>{try{return +localStorage.best||0}catch(e){return 0}};
+function beep(f){if(mute)return;try{ac=ac||new AudioContext;const o=ac.createOscillator(),g=ac.createGain();g.gain.value=.08;o.frequency.value=f;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.15)}catch(e){}}
+function screen(h,b,fn){clearInterval(timer);$.innerHTML=h+`<button class="go" id="go">${b}</button>`;go.onclick=fn}
+function home(){screen(`<h1>🚀 AI Quiz Adventure</h1><p>Clear 3 levels of AI/ML questions. You have 3 lives. A wrong answer or time-out costs one. Faster answers score more. Click, tap or press 1–4.</p><p>High score: ${best()}</p>`,'Start Game',start)}
+function start(){l=q=score=0;lives=3;ask()}
+function ask(){const c=L[l][q];locked=false;t=TIME[l];opts=c.slice(1).sort(()=>Math.random()-.5);
+$.innerHTML=`<div id="hud"><span>Level ${l+1}/3</span><span id="sc">Score ${score}</span><span id="lv">${'❤️'.repeat(lives)}</span></div><progress id="bar" max="${t}" value="${t}"></progress><p id="tm">${t}s</p><h2>${c[0]}</h2>`+opts.map((o,i)=>`<button class="a">${i+1}. ${o}</button>`).join('')+`<button id="m">${mute?'🔇 Sound off':'🔊 Sound on'}</button>`;
+document.querySelectorAll('.a').forEach((b,i)=>b.onclick=()=>answer(i));m.onclick=()=>{mute=!mute;m.textContent=mute?'🔇 Sound off':'🔊 Sound on'};
+clearInterval(timer);timer=setInterval(()=>{t--;bar.value=t;tm.textContent=t+'s';if(t<=0)answer(-1)},1000)}
+function answer(i){if(locked)return;locked=true;clearInterval(timer);const right=L[l][q][1],B=document.querySelectorAll('.a');
+B.forEach((b,j)=>{if(opts[j]===right)b.classList.add('ok');else if(j===i)b.classList.add('no')});
+if(opts[i]===right){score+=10+t;beep(880)}else{lives--;beep(180)}sc.textContent='Score '+score;lv.textContent='❤️'.repeat(lives);setTimeout(next,900)}
+function next(){if(!lives)return end(false);if(++q<L[l].length)return ask();q=0;if(++l===3)return end(true);screen(`<h1>Level ${l} cleared!</h1><p>Next level: ${TIME[l]} seconds per question.</p>`,'Continue',ask)}
+function end(win){const h=Math.max(score,best());try{localStorage.best=h}catch(e){}screen(`<h1>${win?'🏆 You Win!':'Game Over'}</h1><p>Final score: ${score}</p><p>High score: ${h}</p>`,'Restart',start)}
+document.onkeydown=e=>{const b=document.querySelectorAll('.a')[e.key-1];if(b)b.click()};
+home();
+</script></body></html>
